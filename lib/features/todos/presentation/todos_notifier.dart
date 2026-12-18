@@ -22,6 +22,19 @@ class TodosNotifier extends Notifier<List<Todo>> {
         if (t.id == id) t.copyWith(isCompleted: !t.isCompleted) else t,
     ];
   }
+
+  void remove(String id) {
+    state = [
+      for (final t in state)
+        if (t.id != id) t,
+    ];
+  }
+
+  void insertAt(int index, Todo todo) {
+    final list = [...state];
+    list.insert(index.clamp(0, list.length), todo);
+    state = list;
+  }
 }
 
 final todosProvider =

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -20,22 +20,67 @@ class TodoListScreen extends ConsumerWidget {
               itemCount: todos.length,
               itemBuilder: (context, index) {
                 final todo = todos[index];
-                return ListTile(
-                  leading: Checkbox(
-                    value: todo.isCompleted,
-                    onChanged: (_) =>
-                        ref.read(todosProvider.notifier).toggle(todo.id),
+                return Dismissible(
+                  key: ValueKey(todo.id),
+                  direction: DismissDirection.endToStart,
+                  background: Container(
+                    color: cs.errorContainer,
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 16),
+                    child: Icon(Icons.delete, color: cs.onErrorContainer),
                   ),
-                  title: Text(
-                    todo.title,
-                    style: TextStyle(
-                      decoration: todo.isCompleted
-                          ? TextDecoration.lineThrough
-                          : null,
-                      color: todo.isCompleted ? cs.outline : null,
+                  onDismissed: (_) {
+                    final notifier = ref.read(todosProvider.notifier);
+                    notifier.remove(todo.id);
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(
+                        SnackBar(
+                          content: Text('"${todo.title}" deleted'),
+                          action: SnackBarAction(
+                            label: 'Undo',
+                            onPressed: () => notifier.insertAt(index, todo),
+                          ),
+                        ),
+                      );
+                  },
+                               child: ListTile(
+                    leading: Checkbox(
+                      value: todo.isCompleted,
+                      onChanged: (_) =>
+                          ref.read(todosProvider.notifier).toggle(todo.id),
                     ),
+                    title: Text(
+                      todo.title,
+                      style: TextStyle(
+                        decoration: todo.isCompleted
+                            ? TextDecoration.lineThrough
+                            : null,
+                        color: todo.isCompleted ? cs.outline : null,
+                      ),
+                    ),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      tooltip: 'Delete',
+                      onPressed: () {
+                        final notifier = ref.read(todosProvider.notifier);
+                        notifier.remove(todo.id);
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text('"${todo.title}" deleted'),
+                              action: SnackBarAction(
+                                label: 'Undo',
+                                onPressed: () =>
+                                    notifier.insertAt(index, todo),
+                              ),
+                            ),
+                          );
+                      },
+                    ),
+                    onTap: () => context.push('/todo/${todo.id}'),
                   ),
-                  onTap: () => context.push('/todo/${todo.id}'),
                 );
               },
             ),
